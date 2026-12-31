@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f3ece3">
+  <title>دعوة زفاف | عبدالله عبدالحكيم الرحبي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas class="motion-canvas" id="motionCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-light ambient-one" aria-hidden="true"></div>
+  <div class="ambient-light ambient-two" aria-hidden="true"></div>
+  <div class="floating-sparkles" aria-hidden="true"></div>
+  <div class="falling-elements" id="fallingElements" aria-hidden="true"></div>
+  <div class="opening-wonders" id="openingWonders" aria-hidden="true">
+    <span class="gold-ring ring-left">◆</span>
+    <span class="gold-ring ring-right">◆</span>
+    <span class="wonder-heart heart-left">♡</span>
+    <span class="wonder-heart heart-right">♡</span>
+  </div>
+
+  <div class="music-control" id="musicControl" hidden>
+    <button id="musicToggle" type="button" aria-label="تشغيل الموسيقى">♪</button>
+  </div>
+
+  <main class="scene" id="invitation">
+    <div class="petals" aria-hidden="true"></div>
+
+    <button class="admin-button" id="openAdmin" type="button" aria-label="دخول المالك">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5.33 0-8 2.67-8 6v2h16v-2c0-3.33-2.67-6-8-6Z"/></svg>
+    </button>
+
+    <div class="open-invitation" id="openInvitation">
+      <div class="envelope" aria-label="افتح الدعوة">
+        <div class="envelope-shadow"></div>
+        <div class="phone-island" aria-hidden="true"></div>
+        <div class="envelope-cover"></div>
+        <div class="envelope-flap"></div>
+        <div class="opening-copy">
+          <span>الدعوة الخاصة</span>
+          <strong>ننتظركم بفرح</strong>
+        </div>
+        <div class="envelope-seal" aria-hidden="true">
+          <span>ع</span>
+          <i></i>
+        </div>
+        <div class="envelope-message">
+          <span>دعوة خاصة إلى</span>
+          <strong id="envelopeGuestName">أهلنا واحبنا</strong>
+        </div>
+        <div class="bow">
+          <span class="bow-loop bow-left"></span>
+          <span class="bow-knot"></span>
+          <span class="bow-loop bow-right"></span>
+          <span class="ribbon ribbon-left"></span>
+          <span class="ribbon ribbon-right"></span>
+        </div>
+        <button class="open-button" id="openButton" type="button">
+          <span>افتح الدعوة</span>
+          <b>♡</b>
+        </button>
+      </div>
+    </div>
+
+    <section class="invitation-card" id="invitationCard" hidden>
+      <div class="invitation-paper">
+        <section class="welcome-section reveal">
+          <div class="bismillah">بسم الله الرحمن الرحيم</div>
+          <p class="quran-verse">﴿ وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا ﴾</p>
+          <small class="quran-source">سورة الروم - الآية 21</small>
+          <p class="host-message" id="hostMessage">يتشرف آل الرحبي بدعوتكم لحضور زواج ابنهم</p>
+          <p class="guest-greeting" id="guestGreeting">حياكم الله، تشرفنا بدعوتكم ومشاركتكم فرحتنا</p>
+
+          <div class="names">
+            <span class="groom-name" id="groomName">عبدالله</span>
+            <span class="family-name" id="familyName">عبدالحكيم الرحبي</span>
+          </div>
+          <div class="ornament"><span>✦</span></div>
+          <p class="intro" id="introText">يسعدنا دعوتكم لحضور حفل زفاف</p>
+        </section>
+
+        <section class="countdown-section reveal">
+          <p class="section-kicker">نعدّ الأيام للقاءكم</p>
+          <h2>الموعد المتبقي</h2>
+          <div class="countdown" id="countdown" aria-label="الوقت المتبقي للحفل">
+            <div><strong id="daysCount">--</strong><span>يوم</span></div>
+            <div><strong id="hoursCount">--</strong><span>ساعة</span></div>
+            <div><strong id="minutesCount">--</strong><span>دقيقة</span></div>
+            <div><strong id="secondsCount">--</strong><span>ثانية</span></div>
+          </div>
+
+          <div class="event-details">
+            <article>
+              <span class="detail-symbol">◆</span>
+              <div>
+                <small>الموعد</small>
+                <strong id="eventDate">يوم الجمعة 20 رجب 1448هـ</strong>
+                <strong id="eventTime">الساعة الرابعة مساءً</strong>
+              </div>
+            </article>
+            <article>
+              <span class="detail-symbol">⌖</span>
+              <div>
+                <small>المكان</small>
+                <strong id="eventVenue">قاعة الروضة للمناسبات</strong>
+              </div>
+            </article>
+          </div>
+
+          <a class="location-link" id="locationLink" href="https://maps.google.com" target="_blank" rel="noopener">
+            عرض الموقع على الخريطة
+          </a>
+        </section>
+
+        <section class="share-section reveal">
+          <p class="section-kicker">سيكون وجودكم فرحة لنا</p>
+          <h2>تأكيد الحضور والمشاركة</h2>
+
+          <form class="rsvp-form" id="rsvpForm">
+            <label for="guestNameInput">أضف اسمك هنا</label>
+            <input id="guestNameInput" type="text" placeholder="اسم الضيف" autocomplete="name">
+            <div class="attendance-options" role="radiogroup" aria-label="تأكيد الحضور">
+              <label><input type="radio" name="attendance" value="سأحضر" checked><span>سأحضر</span></label>
+              <label><input type="radio" name="attendance" value="اعتذر عن الحضور"><span>اعتذر عن الحضور</span></label>
+            </div>
+            <button type="submit" class="confirm-button">تأكيد الحضور</button>
+          </form>
+
+          <div class="qr-panel">
+            <div class="qr-frame">
+              <div id="qrcode" aria-label="رمز QR للدعوة"></div>
+            </div>
+            <p>الدعوة الخاصة باسمك</p>
+          </div>
+
+          <div class="share-actions">
+            <button type="button" id="whatsappShare" class="whatsapp-button">إرسال عبر واتساب</button>
+            <button type="button" id="copyInviteLink">نسخ الرابط</button>
+            <button type="button" id="downloadQR">تحميل رمز QR</button>
+          </div>
+
+          <button class="download-button" id="downloadImage" type="button">
+            <span>حفظ الدعوة كصورة</span>
+          </button>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="adminModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-admin></div>
+    <section class="admin-panel" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+      <button class="close-admin" type="button" data-close-admin aria-label="إغلاق">×</button>
+
+      <div id="loginView">
+        <h2 id="adminTitle">دخول المالك</h2>
+        <p>أدخل كلمة المرور لفتح لوحة التحكم</p>
+        <form id="loginForm">
+          <label>كلمة المرور
+            <input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+          </label>
+          <p class="login-error" id="loginError"></p>
+          <button type="submit">دخول</button>
+        </form>
+      </div>
+
+      <div id="dashboardView" hidden>
+        <div class="dashboard-head">
+          <div>
+            <small>لوحة المالك</small>
+            <h2>إدارة الدعوة والإحصائيات</h2>
+          </div>
+          <button class="logout" id="logout" type="button">خروج</button>
+        </div>
+
+        <div class="stats">
+          <article><strong id="visitCount">0</strong><span>الزيارات</span></article>
+          <article><strong id="qrCount">0</strong><span>مسح QR</span></article>
+          <article><strong id="shareCount">0</strong><span>الحفظ كصورة</span></article>
+          <article><strong id="rsvpCount">0</strong><span>تأكيدات الحضور</span></article>
+        </div>
+
+        <form class="settings-form" id="settingsForm">
+          <h3>بيانات الدعوة</h3>
+          <div class="form-grid">
+            <label>اسم العريس<input id="groomInput" type="text"></label>
+            <label>اسم العائلة<input id="familyInput" type="text"></label>
+            <label>اسم صاحب الدعوة<input id="hostInput" type="text"></label>
+            <label>نوع المناسبة
+              <select id="relationshipInput">
+                <option value="ابنهم">زواج ابنهم</option>
+                <option value="ابنتهم">زواج بنتهم</option>
+              </select>
+            </label>
+            <label>اسم المدعو الافتراضي<input id="recipientInput" type="text"></label>
+            <label>رسالة الدعوة<textarea id="introInput" rows="2"></textarea></label>
+            <label>موعد الحفل<input id="dateInput" type="text"></label>
+            <label>وقت الحفل<input id="timeInput" type="text"></label>
+            <label>تاريخ العد التنازلي<input id="targetInput" type="datetime-local"></label>
+            <label>اسم القاعة والمكان<input id="venueInput" type="text"></label>
+            <label class="wide">رابط الخريطة<input id="mapInput" type="url" placeholder="https://maps.google.com"></label>
+            <label class="wide">رابط الموسيقى <small>(اختياري - MP3)</small><input id="musicInput" type="url" placeholder="https://example.com/music.mp3"></label>
+            <label class="wide">تغيير كلمة مرور المالك<input id="newPasswordInput" type="text" autocomplete="new-password"></label>
+            <label>الخلفية
+              <select id="themeInput">
+                <option value="pearl">لؤلؤي هادئ</option>
+                <option value="blush">زهري دافئ</option>
+                <option value="sage">أخضر أنيق</option>
+                <option value="night">ليلي فاخر</option>
+              </select>
+            </label>
+            <label>الحركة
+              <select id="animationInput">
+                <option value="on">مفعلة بالكامل</option>
+                <option value="soft">خفيفة</option>
+                <option value="off">متوقفة</option>
+              </select>
+            </label>
+            <label class="wide">خلفية مخصصة (صورة)
+              <input id="backgroundInput" type="file" accept="image/*">
+            </label>
+          </div>
+          <div class="guest-link-box">
+            <label>إنشاء دعوة باسم شخص
+              <input id="recipientLinkName" type="text" placeholder="مثال: محمد سعيد">
+            </label>
+            <input id="recipientLinkOutput" type="text" readonly>
+            <div class="link-actions">
+              <button type="button" id="createGuestLink">إنشاء الرابط</button>
+              <button type="button" id="copyGuestLink">نسخ الرابط</button>
+            </div>
+          </div>
+          <button type="submit">حفظ جميع التعديلات</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <audio id="backgroundMusic" loop preload="none"></audio>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script>
+    const STORAGE_KEY = 'abdullah-wedding-settings-v2';
+    const STATS_KEY = 'abdullah-wedding-stats-v2';
+    const PASSWORD_KEY = 'abdullah-wedding-password';
+    const DEFAULTS = {
+      groom: 'عبدالله',
+      family: 'عبدالحكيم الرحبي',
+      host: 'آل عبدالحكيم الرحبي',
+      relationship: 'ابنهم',
+      recipient: 'أهلنا وأحبتنا',
+      intro: 'يسعدنا دعوتكم لحضور حفل زفاف',
+      date: 'يوم الجمعة 20 رجب 1448هـ',
+      time: 'الساعة الرابعة مساءً',
+      target: '2027-01-20T16:00',
+      venue: 'قاعة الروضة للمناسبات',
+      map: 'https://maps.google.com',
+      music: '',
+      theme: 'pearl',
+      animation: 'on',
+      backgroundImage: ''
+    };
+
+    function loadSettings() {
+      try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') }; }
+      catch { return DEFAULTS; }
+    }
+
+    function loadStats() {
+      try { return { visits: 0, qr: 0, shares: 0, ...JSON.parse(localStorage.getItem(STATS_KEY) || '{}') }; }
+      catch { return { visits: 0, qr: 0, shares: 0 }; }
+    }
+
+    let settings = loadSettings();
+    let stats = loadStats();
+
+    function applySettings() {
+      document.getElementById('groomName').textContent = settings.groom;
+      document.getElementById('familyName').textContent = settings.family;
+      document.getElementById('hostMessage').textContent =
+        'يتشرف ' + settings.host + ' بدعوتكم لحضور زواج ' + settings.relationship;
+      const urlGuestName = new URLSearchParams(window.location.search).get('guest');
+      const activeGuestName = urlGuestName || settings.recipient;
+      document.getElementById('envelopeGuestName').textContent = activeGuestName;
+      if (urlGuestName) {
+        document.getElementById('guestGreeting').textContent =
+          'نرحب بكم يا ' + activeGuestName + '، وتشرفنا بدعوتكم ومشاركتكم فرحتنا';
+      }
+      document.getElementById('introText').textContent = settings.intro;
+      document.getElementById('eventDate').textContent = settings.date;
+      document.getElementById('eventTime').textContent = settings.time;
+      document.getElementById('eventVenue').textContent = settings.venue;
+      document.getElementById('locationLink').href = settings.map;
+
+      const music = document.getElementById('backgroundMusic');
+      const musicControl = document.getElementById('musicControl');
+      if (settings.music) {
+        if (music.src !== settings.music) music.src = settings.music;
+        musicControl.hidden = false;
+      } else {
+        music.pause();
+        musicControl.hidden = true;
+      }
+
+      document.body.classList.remove('theme-blush', 'theme-sage', 'theme-night', 'motion-soft', 'motion-off', 'custom-background');
+      if (settings.theme !== 'pearl') document.body.classList.add('theme-' + settings.theme);
+      if (settings.animation !== 'on') document.body.classList.add('motion-' + settings.animation);
+      if (settings.backgroundImage) {
+        document.body.classList.add('custom-background');
+        document.body.style.background = 'linear-gradient(rgba(255,253,248,.72), rgba(255,253,248,.72)), url("' + settings.backgroundImage + '") center/cover fixed';
+      } else {
+        document.body.style.background = '';
+      }
+    }
+
+    applySettings();
+
+    function updateCountdown() {
+      const target = new Date(settings.target).getTime();
+      const remaining = Math.max(0, target - Date.now());
+      const day = 24 * 60 * 60 * 1000;
+      const hour = 60 * 60 * 1000;
+      const minute = 60 * 1000;
+      document.getElementById('daysCount').textContent = Math.floor(remaining / day);
+      document.getElementById('hoursCount').textContent = Math.floor((remaining % day) / hour);
+      document.getElementById('minutesCount').textContent = Math.floor((remaining % hour) / minute);
+      document.getElementById('secondsCount').textContent = Math.floor((remaining % minute) / 1000);
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    const guestName = new URLSearchParams(window.location.search).get('guest') || settings.recipient;
+    document.getElementById('envelopeGuestName').textContent = guestName;
+    if (new URLSearchParams(window.location.search).get('guest')) {
+      document.getElementById('guestGreeting').textContent =
+        'نرحب بكم يا ' + guestName + '، وتشرفنا بدعوتكم ومشاركتكم فرحتنا';
+    }
+
+    document.getElementById('guestNameInput').value =
+      new URLSearchParams(window.location.search).get('guest') || '';
+
+    if (!sessionStorage.getItem('weddingVisitRecorded')) {
+      stats.visits += 1;
+      localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+      sessionStorage.setItem('weddingVisitRecorded', 'true');
+    }
+
+    const openInvitation = document.getElementById('openInvitation');
+    const card = document.getElementById('invitationCard');
+    const fallingElements = document.getElementById('fallingElements');
+    const openingWonders = document.getElementById('openingWonders');
+
+    function createFallingElements() {
+      fallingElements.innerHTML = '';
+      const count = window.innerWidth < 600 ? 22 : 38;
+      for (let i = 0; i < count; i += 1) {
+        const element = document.createElement('span');
+        const kinds = ['flower', 'petal', 'petal', 'ring'];
+        element.className = 'falling-element ' + kinds[i % kinds.length];
+        element.style.left = Math.round(Math.random() * 100) + '%';
+        element.style.setProperty('--size', (10 + Math.random() * 24) + 'px');
+        element.style.setProperty('--duration', (7 + Math.random() * 8) + 's');
+        element.style.setProperty('--delay', (-Math.random() * 12) + 's');
+        element.style.setProperty('--sway', ((Math.random() - 0.5) * 180) + 'px');
+        fallingElements.appendChild(element);
+      }
+    }
+
+    createFallingElements();
+    window.addEventListener('resize', createFallingElements);
+
+    document.getElementById('openButton').addEventListener('click', () => {
+      if (settings.animation !== 'off') {
+        openingWonders.classList.remove('playing');
+        void openingWonders.offsetWidth;
+        openingWonders.classList.add('playing');
+        setTimeout(() => openingWonders.classList.remove('playing'), 2100);
+      }
+      openInvitation.classList.add('opened');
+      setTimeout(() => {
+        openInvitation.hidden = true;
+        card.hidden = false;
+        requestAnimationFrame(() => card.classList.add('revealed'));
+        buildQRCode();
+        const revealObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+          });
+        }, { threshold: 0.16 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+      }, 850);
+    });
+
+    document.querySelector('.envelope').addEventListener('click', event => {
+      if (event.target.closest('#openButton')) return;
+      document.getElementById('openButton').click();
+    });
+
+    function buildQRCode() {
+      const container = document.getElementById('qrcode');
+      container.innerHTML = '';
+      const nameInput = document.getElementById('guestNameInput');
+      const name = nameInput.value.trim();
+      const url = new URL(window.location.href);
+      if (name) url.searchParams.set('guest', name);
+      else url.searchParams.delete('guest');
+      new QRCode(container, {
+        text: url.toString(),
+        width: 150,
+        height: 150,
+        colorDark: '#7e6a55',
+        colorLight: '#fffdf8',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    const guestNameInput = document.getElementById('guestNameInput');
+    guestNameInput.addEventListener('input', () => {
+      const name = guestNameInput.value.trim();
+      document.getElementById('guestGreeting').textContent = name
+        ? 'أهلاً بك يا ' + name + '، يسعدنا حضورك ومشاركتنا فرحتنا'
+        : 'حياكم الله، تشرفنا بدعوتكم ومشاركتكم فرحتنا';
+      document.getElementById('envelopeGuestName').textContent = name || settings.recipient;
+      if (!card.hidden) buildQRCode();
+    });
+
+    document.getElementById('rsvpForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const name = guestNameInput.value.trim();
+      if (!name) {
+        showToast('اكتب اسمك لإتمام تأكيد الحضور');
+        guestNameInput.focus();
+        return;
+      }
+      const attendance = document.querySelector('input[name="attendance"]:checked').value;
+      const confirmations = JSON.parse(localStorage.getItem('abdullah-rsvp-list') || '[]');
+      confirmations.push({ name, attendance, at: new Date().toISOString() });
+      localStorage.setItem('abdullah-rsvp-list', JSON.stringify(confirmations));
+      if (document.getElementById('dashboardView').hidden === false) refreshDashboard();
+      showToast(attendance === 'سأحضر' ? 'تم تأكيد حضورك، تشرفنا بك' : 'شكرًا لتواصلك، نعتذر لعدم حضورك');
+    });
+
+    function getPersonalInviteUrl() {
+      const name = guestNameInput.value.trim();
+      const url = new URL(window.location.href);
+      if (name) url.searchParams.set('guest', name);
+      else url.searchParams.delete('guest');
+      return url.toString();
+    }
+
+    document.getElementById('copyInviteLink').addEventListener('click', async () => {
+      const url = getPersonalInviteUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('تم نسخ رابط الدعوة');
+      } catch {
+        const holder = document.createElement('textarea');
+        holder.value = url;
+        document.body.appendChild(holder);
+        holder.select();
+        document.execCommand('copy');
+        holder.remove();
+        showToast('تم نسخ رابط الدعوة');
+      }
+    });
+
+    document.getElementById('whatsappShare').addEventListener('click', () => {
+      const name = guestNameInput.value.trim();
+      const url = getPersonalInviteUrl();
+      const message = 'السلام عليكم' + (name ? ' يا ' + name : '') +
+        '، تشرفنا بدعوتكم لحضور زفاف عبدالله عبدالحكيم الرحبي.\n' + url;
+      window.open('https://wa.me/?text=' + encodeURIComponent(message), '_blank', 'noopener');
+    });
+
+    document.getElementById('downloadQR').addEventListener('click', () => {
+      const image = document.querySelector('#qrcode img');
+      const canvas = document.querySelector('#qrcode canvas');
+      const source = image && image.src ? image.src : canvas ? canvas.toDataURL('image/png') : '';
+      if (!source) {
+        showToast('اكتب الاسم أولًا لإنشاء رمز QR');
+        return;
+      }
+      const link = document.createElement('a');
+      link.download = 'دعوة-QR-عبدالله-عبدالحكيم-الرحبي.png';
+      link.href = source;
+      link.click();
+      showToast('تم تحميل رمز QR');
+    });
+
+    document.getElementById('qrcode').addEventListener('click', () => {
+      stats = loadStats();
+      stats.qr += 1;
+      localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    });
+
+    const modal = document.getElementById('adminModal');
+    document.getElementById('openAdmin').addEventListener('click', () => {
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    });
+
+    document.querySelectorAll('[data-close-admin]').forEach(el => el.addEventListener('click', () => {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }));
+
+    document.getElementById('loginForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const password = document.getElementById('password').value;
+      const savedPassword = localStorage.getItem(PASSWORD_KEY) || '1234';
+      if (password === savedPassword) {
+        document.getElementById('loginView').hidden = true;
+        document.getElementById('dashboardView').hidden = false;
+        refreshDashboard();
+      } else {
+        document.getElementById('loginError').textContent = 'كلمة المرور غير صحيحة';
+      }
+    });
+
+    document.getElementById('logout').addEventListener('click', () => {
+      document.getElementById('dashboardView').hidden = true;
+      document.getElementById('loginView').hidden = false;
+      document.getElementById('password').value = '';
+      document.getElementById('loginError').textContent = '';
+    });
+
+    function refreshDashboard() {
+      stats = loadStats();
+      document.getElementById('visitCount').textContent = stats.visits;
+      document.getElementById('qrCount').textContent = stats.qr;
+      document.getElementById('shareCount').textContent = stats.shares;
+      const rsvpList = JSON.parse(localStorage.getItem('abdullah-rsvp-list') || '[]');
+      document.getElementById('rsvpCount').textContent = rsvpList.length;
+      document.getElementById('groomInput').value = settings.groom;
+      document.getElementById('familyInput').value = settings.family;
+      document.getElementById('hostInput').value = settings.host;
+      document.getElementById('relationshipInput').value = settings.relationship;
+      document.getElementById('recipientInput').value = settings.recipient;
+      document.getElementById('introInput').value = settings.intro;
+      document.getElementById('dateInput').value = settings.date;
+      document.getElementById('timeInput').value = settings.time;
+      document.getElementById('targetInput').value = settings.target;
+      document.getElementById('venueInput').value = settings.venue;
+      document.getElementById('mapInput').value = settings.map;
+      document.getElementById('musicInput').value = settings.music;
+      document.getElementById('newPasswordInput').value = localStorage.getItem(PASSWORD_KEY) || '1234';
+      document.getElementById('themeInput').value = settings.theme;
+      document.getElementById('animationInput').value = settings.animation;
+    }
+
+    document.getElementById('settingsForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const backgroundFile = document.getElementById('backgroundInput').files[0];
+      let backgroundImage = settings.backgroundImage || '';
+      if (backgroundFile) {
+        if (backgroundFile.size > 4 * 1024 * 1024) {
+          showToast('اختر صورة أصغر من 4 ميجابايت');
+          return;
+        }
+        backgroundImage = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(backgroundFile);
+        });
+      }
+      settings = {
+        groom: document.getElementById('groomInput').value.trim() || DEFAULTS.groom,
+        family: document.getElementById('familyInput').value.trim() || DEFAULTS.family,
+        host: document.getElementById('hostInput').value.trim() || DEFAULTS.host,
+        relationship: document.getElementById('relationshipInput').value,
+        recipient: document.getElementById('recipientInput').value.trim() || DEFAULTS.recipient,
+        intro: document.getElementById('introInput').value.trim() || DEFAULTS.intro,
+        date: document.getElementById('dateInput').value.trim() || DEFAULTS.date,
+        time: document.getElementById('timeInput').value.trim() || DEFAULTS.time,
+        target: document.getElementById('targetInput').value || DEFAULTS.target,
+        venue: document.getElementById('venueInput').value.trim() || DEFAULTS.venue,
+        map: document.getElementById('mapInput').value.trim() || DEFAULTS.map,
+        music: document.getElementById('musicInput').value.trim(),
+        theme: document.getElementById('themeInput').value,
+        animation: document.getElementById('animationInput').value,
+        backgroundImage
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      const newPassword = document.getElementById('newPasswordInput').value.trim();
+      if (newPassword) localStorage.setItem(PASSWORD_KEY, newPassword);
+      applySettings();
+      updateCountdown();
+      showToast('تم حفظ جميع تعديلات الدعوة');
+    });
+
+    document.getElementById('createGuestLink').addEventListener('click', () => {
+      const name = document.getElementById('recipientLinkName').value.trim();
+      if (!name) {
+        showToast('اكتب اسم المدعو أولًا');
+        return;
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set('guest', name);
+      document.getElementById('recipientLinkOutput').value = url.toString();
+      showToast('تم إنشاء رابط الدعوة');
+    });
+
+    document.getElementById('copyGuestLink').addEventListener('click', async () => {
+      const output = document.getElementById('recipientLinkOutput');
+      if (!output.value) {
+        showToast('أنشئ الرابط أولًا');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(output.value);
+        showToast('تم نسخ رابط الدعوة');
+      } catch {
+        output.select();
+        document.execCommand('copy');
+        showToast('تم نسخ رابط الدعوة');
+      }
+    });
+
+    document.getElementById('downloadImage').addEventListener('click', async () => {
+      const button = document.getElementById('downloadImage');
+      button.disabled = true;
+      button.querySelector('span').textContent = 'جارٍ تجهيز الصورة...';
+      try {
+        const canvas = await html2canvas(card, {
+          scale: 2,
+          backgroundColor: '#fffdf8',
+          useCORS: true
+        });
+        const link = document.createElement('a');
+        link.download = 'دعوة-زفاف-عبدالله-عبدالحكيم-الرحبي.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        stats = loadStats();
+        stats.shares += 1;
+        localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+        showToast('تم حفظ الدعوة كصورة');
+      } catch {
+        showToast('تعذر حفظ الصورة، حاول مرة أخرى');
+      } finally {
+        button.disabled = false;
+        button.querySelector('span').textContent = 'حفظ الدعوة كصورة';
+      }
+    });
+
+    const music = document.getElementById('backgroundMusic');
+    document.getElementById('musicToggle').addEventListener('click', async () => {
+      if (music.paused) {
+        try {
+          await music.play();
+          document.getElementById('musicToggle').textContent = 'Ⅱ';
+        } catch { showToast('اضغط التشغيل مرة أخرى'); }
+      } else {
+        music.pause();
+        document.getElementById('musicToggle').textContent = '♪';
+      }
+    });
+
+    const canvas = document.getElementById('motionCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animationFrame;
+
+    function resizeCanvas() {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * ratio;
+      canvas.height = window.innerHeight * ratio;
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function createParticle() {
+      const side = Math.random() > 0.5 ? 1 : -1;
+      return {
+        x: Math.random() * window.innerWidth,
+        y: -20 - Math.random() * window.innerHeight,
+        size: 3 + Math.random() * 7,
+        speed: 0.25 + Math.random() * 0.65,
+        drift: side * (0.15 + Math.random() * 0.5),
+        rotation: Math.random() * Math.PI,
+        spin: (Math.random() - 0.5) * 0.025,
+        opacity: 0.18 + Math.random() * 0.32
+      };
+    }
+
+    function initParticles() {
+      particles = Array.from({ length: window.innerWidth < 600 ? 18 : 32 }, () => {
+        const particle = createParticle();
+        particle.y = Math.random() * window.innerHeight;
+        return particle;
+      });
+    }
+
+    function drawPetal(particle) {
+      ctx.save();
+      ctx.translate(particle.x, particle.y);
+      ctx.rotate(particle.rotation);
+      ctx.globalAlpha = particle.opacity;
+      ctx.fillStyle = '#fffaf2';
+      ctx.beginPath();
+      ctx.moveTo(0, -particle.size);
+      ctx.bezierCurveTo(particle.size, -particle.size * 0.4, particle.size, particle.size, 0, particle.size);
+      ctx.bezierCurveTo(-particle.size, particle.size, -particle.size, -particle.size * 0.4, 0, -particle.size);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      const isEnabled = settings.animation === 'on';
+      if (isEnabled) {
+        particles.forEach((particle, index) => {
+          particle.y += particle.speed;
+          particle.x += particle.drift + Math.sin(particle.y * 0.008) * 0.18;
+          particle.rotation += particle.spin;
+          if (particle.y > window.innerHeight + 20 || particle.x < -30 || particle.x > window.innerWidth + 30) {
+            particles[index] = createParticle();
+          }
+          drawPetal(particle);
+        });
+      }
+      animationFrame = requestAnimationFrame(animateCanvas);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initParticles();
+    });
+
+    resizeCanvas();
+    initParticles();
+    animateCanvas();
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+  </script>
+</body>
+</html>
