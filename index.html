@@ -459,7 +459,7 @@
       <div class="details">
         <div class="detail">
           <small>التاريخ والوقت</small>
-          <strong>الجمعة، 20 رجب 1448هـ</strong>
+          <strong>الجمعة، 1 يناير 2027م</strong>
           <strong>الساعة الرابعة مساءً</strong>
         </div>
         <div class="detail">
@@ -567,9 +567,9 @@
     }, { threshold: 0.12 });
     document.querySelectorAll(".reveal").forEach(element => revealObserver.observe(element));
 
-    const targetDate = new Date("2027-01-20T16:00:00");
+    const weddingDate = new Date("2027-01-01T16:00:00+03:00").getTime();
     function updateCountdown() {
-      let remaining = Math.max(0, targetDate.getTime() - Date.now());
+      let remaining = Math.max(0, weddingDate - Date.now());
       const day = 86400000;
       const hour = 3600000;
       const minute = 60000;
