@@ -18,6 +18,45 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <script>
+    const ADMIN_SETTINGS_KEY = 'wedding-admin-settings-v1';
+    const ADMIN_PASSWORD_KEY = 'wedding-admin-password-v1';
+    const DEFAULT_ADMIN_SETTINGS = {
+      name: 'عبدالله عبدالحكيم الرحبي',
+      dateText: 'الجمعة، 1 يناير 2027م',
+      timeText: 'الساعة الرابعة مساءً',
+      target: '2027-01-01T16:00',
+      location: 'قاعة الروضة للمناسبات',
+      map: 'https://maps.google.com/?q=قاعة+الروضة+للمناسبات',
+      greeting: 'يسرّ آل الرحبي دعوتكم لحضور حفل زفاف ابنهم ومشاركتهم فرحتهم'
+    };
+
+    function loadAdminSettings() {
+      try {
+        return { ...DEFAULT_ADMIN_SETTINGS, ...JSON.parse(localStorage.getItem(ADMIN_SETTINGS_KEY) || '{}') };
+      } catch {
+        return { ...DEFAULT_ADMIN_SETTINGS };
+      }
+    }
+
+    let adminSettings = loadAdminSettings();
+
+    function applyAdminSettings() {
+      document.getElementById('cover-name').textContent = adminSettings.name;
+      document.getElementById('main-name').textContent = adminSettings.name;
+      document.getElementById('display-date').textContent = adminSettings.dateText;
+      document.getElementById('display-time').textContent = adminSettings.timeText;
+      document.getElementById('dynamic-greeting').textContent = adminSettings.greeting;
+      document.getElementById('display-location').textContent = adminSettings.location;
+      document.getElementById('map-link').href = adminSettings.map || mapUrl(adminSettings.location);
+    }
+
+    function mapUrl(location) {
+      if (/^https?:\/\//i.test(location)) return location;
+      return `https://maps.google.com/?q=${encodeURIComponent(location)}`;
+    }
+
+    applyAdminSettings();
+
     tailwind.config = {
       theme: {
         extend: {
@@ -224,6 +263,74 @@
       opacity: 1;
     }
 
+    #admin-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(74,63,53,.48);
+      backdrop-filter: blur(8px);
+    }
+    #admin-modal[hidden] { display: none; }
+    .admin-panel {
+      width: min(440px, 100%);
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      border: 1px solid #D8C7B2;
+      border-radius: 22px;
+      background: #FFFEFA;
+      box-shadow: 0 24px 70px rgba(74,63,53,.28);
+      padding: 22px;
+    }
+    .admin-panel h2 {
+      margin: 0 0 6px;
+      font-family: "Amiri", serif;
+      font-size: 28px;
+    }
+    .admin-panel label {
+      display: block;
+      margin-top: 12px;
+      color: #4A3F35;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .admin-panel input,
+    .admin-panel textarea {
+      width: 100%;
+      margin-top: 6px;
+      border: 1px solid #D8C7B2;
+      border-radius: 11px;
+      background: #FAF6F0;
+      color: #4A3F35;
+      padding: 10px 12px;
+      font-family: "Tajawal", sans-serif;
+      outline: none;
+    }
+    .admin-panel textarea { min-height: 78px; resize: vertical; }
+    .admin-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .admin-button {
+      min-height: 44px;
+      border: 1px solid #B89B72;
+      border-radius: 12px;
+      background: #4A3F35;
+      color: #FAF6F0;
+      font-family: "Tajawal", sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .admin-button.secondary {
+      background: #FFFFFF;
+      color: #4A3F35;
+    }
+    #admin-error { min-height: 20px; margin: 8px 0 0; color: #9A5B50; font-size: 13px; }
+
     #qrcode img, #qrcode canvas {
       margin: 0 auto;
       border-radius: 10px;
@@ -309,13 +416,13 @@
             <path d="M12 19c0-4 2.5-7 6-9-3.5-1-6 1.5-6 5 0-3.5-2.5-6-6-5 3.5 2 6 5 6 9z" fill="#4A3F35" fill-opacity="0.15"/>
           </svg>
           <span class="font-ruqaa text-mocha text-sm mt-0.5">عبدالله</span>
-        </button>
+        </div>
       </div>
 
-      <h2 class="font-amiri text-2xl text-mocha mt-5 font-bold">عبدالله عبدالحكيم الرحبي</h2>
+      <h2 id="cover-name" class="font-amiri text-2xl text-mocha mt-5 font-bold">عبدالله عبدالحكيم الرحبي</h2>
       <p id="cover-sender-note" class="hidden mt-2 px-4 py-1 rounded-full bg-champagne/80 border border-sand text-sm text-mocha"></p>
       <p class="pulse-hint text-xs text-goldDark mt-4 tracking-wide">اسحب للأعلى أو اضغط على الختم</p>
-    </div>
+    </button>
   </div>
 
   <!-- ================= محتوى الدعوة الرئيسي ================= -->
@@ -336,7 +443,7 @@
       </div>
 
       <p class="text-xs uppercase tracking-widest text-goldDark mb-2">حفل زفاف</p>
-      <h1 class="font-ruqaa text-4xl sm:text-5xl text-mocha leading-tight mb-2">عبدالله عبدالحكيم الرحبي</h1>
+      <h1 id="main-name" class="font-ruqaa text-4xl sm:text-5xl text-mocha leading-tight mb-2">عبدالله عبدالحكيم الرحبي</h1>
 
       <p class="mt-6 text-sm text-mocha/80 font-amiri italic">
         ننتظر أنواركم وتكتمل فرحتنا بحضوركم
@@ -370,8 +477,8 @@
     <section class="bg-white/80 border border-sand rounded-3xl p-6 text-center space-y-5 shadow-sm reveal">
       <div>
         <p class="text-xs text-goldDark mb-1">التاريخ والوقت</p>
-        <p class="font-amiri text-xl font-bold text-mocha">الجمعة، 1 يناير 2027م</p>
-        <p class="text-sm text-mocha/80 mt-0.5">الساعة الرابعة مساءً</p>
+        <p id="display-date" class="font-amiri text-xl font-bold text-mocha">الجمعة، 1 يناير 2027م</p>
+        <p id="display-time" class="text-sm text-mocha/80 mt-0.5">الساعة الرابعة مساءً</p>
       </div>
 
       <div class="w-12 h-px bg-sand mx-auto"></div>
@@ -450,8 +557,60 @@
 
     <footer class="text-center text-xs text-mocha/50 pb-6">
       بارك الله لهما وبارك عليهما وجمع بينهما في خير
+      <button id="admin-access" type="button" class="block mx-auto mt-4 text-mocha/40 hover:text-goldDark" aria-label="إدارة الدعوة">إدارة الدعوة</button>
     </footer>
   </main>
+
+  <div id="admin-modal" hidden>
+    <section class="admin-panel" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+      <div id="admin-login">
+        <h2 id="admin-title">دخول المالك</h2>
+        <p class="text-sm text-mocha/70">أدخل رمز المالك للوصول إلى إعدادات الدعوة.<br>الرمز الافتراضي: <strong>1234</strong></p>
+        <form id="admin-login-form">
+          <label for="admin-code">رمز المالك
+            <input id="admin-code" type="password" autocomplete="current-password" placeholder="رمز المالك">
+          </label>
+          <p id="admin-error"></p>
+          <div class="admin-actions">
+            <button class="admin-button" type="submit">دخول</button>
+            <button id="admin-close-login" class="admin-button secondary" type="button">إغلاق</button>
+          </div>
+        </form>
+      </div>
+
+      <form id="admin-settings" hidden>
+        <h2>إعدادات الدعوة</h2>
+        <label for="admin-name">اسم صاحب الدعوة
+          <input id="admin-name" type="text" required>
+        </label>
+        <label for="admin-date">التاريخ الظاهر
+          <input id="admin-date" type="text" placeholder="الجمعة، 1 يناير 2027م">
+        </label>
+        <label for="admin-time">الوقت الظاهر
+          <input id="admin-time" type="text" placeholder="الساعة الرابعة مساءً">
+        </label>
+        <label for="admin-target">تاريخ ووقت العد التنازلي
+          <input id="admin-target" type="datetime-local" required>
+        </label>
+        <label for="admin-location">المكان / القاعة
+          <input id="admin-location" type="text" required>
+        </label>
+        <label for="admin-map">رابط أو عنوان الخريطة
+          <input id="admin-map" type="text">
+        </label>
+        <label for="admin-greeting">الرسالة الترحيبية
+          <textarea id="admin-greeting"></textarea>
+        </label>
+        <label for="admin-password">رمز المالك الجديد
+          <input id="admin-password" type="password" placeholder="اتركه فارغاً للاحتفاظ بالرمز الحالي">
+        </label>
+        <div class="admin-actions">
+          <button class="admin-button" type="submit">حفظ التعديلات</button>
+          <button id="admin-close-settings" class="admin-button secondary" type="button">إغلاق</button>
+        </div>
+      </form>
+    </section>
+  </div>
 
   <div id="toast">تم النسخ بنجاح</div>
 
@@ -547,7 +706,7 @@
     }
 
     // 3. العداد التنازلي
-    const weddingDate = new Date('2027-01-01T16:00:00+03:00').getTime();
+    let weddingDate = new Date(adminSettings.target).getTime();
 
     function updateCountdown() {
       const now = Date.now();
@@ -673,6 +832,80 @@
       a.click();
       showToast('تم تحميل رمز الـ QR');
     }
+
+    const adminModal = document.getElementById('admin-modal');
+    const adminLogin = document.getElementById('admin-login');
+    const adminSettingsForm = document.getElementById('admin-settings');
+
+    document.getElementById('admin-access').addEventListener('click', () => {
+      adminModal.hidden = false;
+      document.getElementById('admin-code').value = '';
+      document.getElementById('admin-error').textContent = '';
+      setTimeout(() => document.getElementById('admin-code').focus(), 50);
+    });
+
+    function closeAdmin() {
+      adminModal.hidden = true;
+      adminLogin.hidden = false;
+      adminSettingsForm.hidden = true;
+      document.getElementById('admin-code').value = '';
+      document.getElementById('admin-error').textContent = '';
+    }
+
+    document.getElementById('admin-close-login').addEventListener('click', closeAdmin);
+    document.getElementById('admin-close-settings').addEventListener('click', closeAdmin);
+    adminModal.addEventListener('click', (event) => {
+      if (event.target === adminModal) closeAdmin();
+    });
+
+    document.getElementById('admin-login-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const password = document.getElementById('admin-code').value;
+      const savedPassword = localStorage.getItem(ADMIN_PASSWORD_KEY) || '1234';
+      if (password !== savedPassword) {
+        document.getElementById('admin-error').textContent = 'رمز المالك غير صحيح';
+        return;
+      }
+
+      adminLogin.hidden = true;
+      adminSettingsForm.hidden = false;
+      document.getElementById('admin-name').value = adminSettings.name;
+      document.getElementById('admin-date').value = adminSettings.dateText;
+      document.getElementById('admin-time').value = adminSettings.timeText;
+      document.getElementById('admin-target').value = adminSettings.target;
+      document.getElementById('admin-location').value = adminSettings.location;
+      document.getElementById('admin-map').value = adminSettings.map;
+      document.getElementById('admin-greeting').value = adminSettings.greeting;
+      document.getElementById('admin-password').value = '';
+    });
+
+    adminSettingsForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      adminSettings = {
+        name: document.getElementById('admin-name').value.trim() || DEFAULT_ADMIN_SETTINGS.name,
+        dateText: document.getElementById('admin-date').value.trim() || DEFAULT_ADMIN_SETTINGS.dateText,
+        timeText: document.getElementById('admin-time').value.trim() || DEFAULT_ADMIN_SETTINGS.timeText,
+        target: document.getElementById('admin-target').value || DEFAULT_ADMIN_SETTINGS.target,
+        location: document.getElementById('admin-location').value.trim() || DEFAULT_ADMIN_SETTINGS.location,
+        map: document.getElementById('admin-map').value.trim() ||
+          mapUrl(document.getElementById('admin-location').value.trim() || DEFAULT_ADMIN_SETTINGS.location),
+        greeting: document.getElementById('admin-greeting').value.trim() || DEFAULT_ADMIN_SETTINGS.greeting
+      };
+      localStorage.setItem(ADMIN_SETTINGS_KEY, JSON.stringify(adminSettings));
+
+      const newPassword = document.getElementById('admin-password').value.trim();
+      if (newPassword) localStorage.setItem(ADMIN_PASSWORD_KEY, newPassword);
+
+      applyAdminSettings();
+      document.getElementById('display-location').textContent =
+        paramLocation || adminSettings.location;
+      document.getElementById('map-link').href =
+        paramLocation ? (/^https?:\/\//i.test(paramLocation) ? paramLocation : mapUrl(paramLocation)) : adminSettings.map;
+
+      weddingDate = new Date(adminSettings.target).getTime();
+      showToast('تم حفظ إعدادات الدعوة');
+      closeAdmin();
+    });
 
     // 5. Scroll Reveal
     const observer = new IntersectionObserver((entries) => {
