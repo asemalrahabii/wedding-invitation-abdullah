@@ -93,10 +93,10 @@
     }
 
     #envelope-overlay.open .door-right {
-      transform: translateX(102%) rotateY(-12deg);
+      transform: translateY(-105%) translateX(8%);
     }
     #envelope-overlay.open .door-left {
-      transform: translateX(-102%) rotateY(12deg);
+      transform: translateY(-105%) translateX(-8%);
     }
     #envelope-overlay.open {
       pointer-events: none;
@@ -169,6 +169,20 @@
       50% { opacity: 1; transform: translateY(-3px); }
     }
     .pulse-hint { animation: softPulse 2.4s ease-in-out infinite; }
+
+    #envelope-overlay {
+      touch-action: none;
+      user-select: none;
+    }
+    #envelope-overlay.swiping-up .door-right {
+      transform: translateY(-12%) translateX(20%);
+    }
+    #envelope-overlay.swiping-up .door-left {
+      transform: translateY(-12%) translateX(-20%);
+    }
+    #envelope-overlay.swiping-up #seal-wrapper {
+      transform: translate(-50%, calc(-50% - 28px)) scale(.94);
+    }
 
     /* ================= قوس البطاقة ================= */
     .arch-card {
@@ -300,7 +314,7 @@
 
       <h2 class="font-amiri text-2xl text-mocha mt-5 font-bold">عبدالله عبدالحكيم الرحبي</h2>
       <p id="cover-sender-note" class="hidden mt-2 px-4 py-1 rounded-full bg-champagne/80 border border-sand text-sm text-mocha"></p>
-      <p class="pulse-hint text-xs text-goldDark mt-4 tracking-wide">اضغط على الختم لفتح الدعوة</p>
+      <p class="pulse-hint text-xs text-goldDark mt-4 tracking-wide">اسحب للأعلى أو اضغط على الختم</p>
     </div>
   </div>
 
@@ -322,8 +336,7 @@
       </div>
 
       <p class="text-xs uppercase tracking-widest text-goldDark mb-2">حفل زفاف</p>
-      <h1 class="font-ruqaa text-5xl text-mocha leading-tight mb-2">عبدالله</h1>
-      <p class="font-amiri text-xl text-goldDark tracking-wide">عبدالحكيم الرحبي</p>
+      <h1 class="font-ruqaa text-4xl sm:text-5xl text-mocha leading-tight mb-2">عبدالله عبدالحكيم الرحبي</h1>
 
       <p class="mt-6 text-sm text-mocha/80 font-amiri italic">
         ننتظر أنواركم وتكتمل فرحتنا بحضوركم
@@ -446,12 +459,52 @@
     // 1. فتح الدعوة
     function openInvitation() {
       const overlay = document.getElementById('envelope-overlay');
+      if (overlay.classList.contains('open')) return;
       overlay.classList.add('open');
+      overlay.classList.remove('swiping-up');
       document.body.classList.remove('locked');
       setTimeout(() => {
         overlay.style.display = 'none';
+        overlay.setAttribute('aria-hidden', 'true');
       }, 1450);
     }
+
+    let swipeStartY = null;
+    const overlay = document.getElementById('envelope-overlay');
+
+    overlay.addEventListener('touchstart', (event) => {
+      if (event.touches.length === 1) swipeStartY = event.touches[0].clientY;
+    }, { passive: true });
+
+    overlay.addEventListener('touchmove', (event) => {
+      if (swipeStartY === null || event.touches.length !== 1) return;
+      const distance = swipeStartY - event.touches[0].clientY;
+      if (distance > 20) overlay.classList.add('swiping-up');
+      if (distance < 10) overlay.classList.remove('swiping-up');
+    }, { passive: true });
+
+    overlay.addEventListener('touchend', (event) => {
+      if (swipeStartY === null) return;
+      const endY = event.changedTouches && event.changedTouches[0]
+        ? event.changedTouches[0].clientY
+        : swipeStartY;
+      if (swipeStartY - endY > 55) openInvitation();
+      swipeStartY = null;
+    }, { passive: true });
+
+    overlay.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse') return;
+      if (swipeStartY === null) swipeStartY = event.clientY;
+    });
+    overlay.addEventListener('pointerup', (event) => {
+      if (event.pointerType === 'mouse' || swipeStartY === null) return;
+      if (swipeStartY - event.clientY > 55) openInvitation();
+      swipeStartY = null;
+    });
+
+    overlay.addEventListener('wheel', (event) => {
+      if (event.deltaY < -35) openInvitation();
+    }, { passive: true });
 
     // 2. قراءة المعاملات من الرابط
     const params = new URLSearchParams(window.location.search);
