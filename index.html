@@ -242,6 +242,66 @@
       transform: translateY(0);
     }
 
+    .invitation-pages {
+      min-height: 100svh;
+      padding: 18px 16px 92px;
+    }
+    .invitation-page {
+      width: 100%;
+      min-height: calc(100svh - 110px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .invitation-page.active {
+      display: flex;
+      animation: pageEnter .65s cubic-bezier(.22,1,.36,1) both;
+    }
+    #page-admin {
+      min-height: 100svh;
+      padding: 18px 16px 92px;
+    }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(18px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .page-inner {
+      width: min(520px, 100%);
+    }
+    .page-nav {
+      position: fixed;
+      z-index: 40;
+      right: 50%;
+      bottom: 18px;
+      width: min(330px, calc(100% - 28px));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      transform: translateX(50%);
+      border: 1px solid rgba(216,199,178,.9);
+      border-radius: 18px;
+      background: rgba(255,253,248,.94);
+      box-shadow: 0 10px 30px rgba(74,63,53,.12);
+      backdrop-filter: blur(10px);
+      padding: 6px;
+    }
+    .page-nav button {
+      min-height: 48px;
+      border: 0;
+      border-radius: 13px;
+      background: transparent;
+      color: #81786E;
+      font-family: "Tajawal", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .page-nav button.active {
+      background: #4A3F35;
+      color: #FAF6F0;
+      box-shadow: 0 5px 14px rgba(74,63,53,.16);
+    }
+
     /* Toast */
     #toast {
       position: fixed;
@@ -426,10 +486,11 @@
   </div>
 
   <!-- ================= محتوى الدعوة الرئيسي ================= -->
-  <main class="max-w-md mx-auto px-4 py-10 space-y-8">
+  <main class="invitation-pages">
 
     <!-- البطاقة الترحيبية المقوسة -->
-    <section class="arch-card px-6 pt-14 pb-10 text-center reveal">
+    <section id="page-invitation" class="invitation-page active" data-page>
+      <div class="page-inner arch-card px-6 pt-14 pb-10 text-center reveal visible">
       <p class="font-amiri text-gold text-base mb-2">بسم الله الرحمن الرحيم</p>
       <p class="font-amiri text-lg leading-relaxed text-mocha/90 mb-1">
         ﴿ وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا ﴾
@@ -448,9 +509,12 @@
       <p class="mt-6 text-sm text-mocha/80 font-amiri italic">
         ننتظر أنواركم وتكتمل فرحتنا بحضوركم
       </p>
+      </div>
     </section>
 
-    <!-- العداد التنازلي -->
+    <!-- العداد والتفاصيل -->
+    <section id="page-details" class="invitation-page" data-page>
+      <div class="page-inner space-y-8">
     <section class="bg-white/80 border border-sand rounded-3xl p-6 text-center shadow-sm reveal">
       <h2 class="font-amiri text-2xl text-mocha mb-4">الموعد المتبقي</h2>
       <div class="grid grid-cols-4 gap-2.5" id="countdown">
@@ -471,7 +535,7 @@
           <div class="text-xs text-mocha/70 mt-0.5">ثانية</div>
         </div>
       </div>
-    </section>
+      </section>
 
     <!-- التاريخ والوقت والمكان -->
     <section class="bg-white/80 border border-sand rounded-3xl p-6 text-center space-y-5 shadow-sm reveal">
@@ -501,10 +565,13 @@
         </svg>
         عرض الموقع على الخريطة
       </a>
+      </section>
+      </div>
     </section>
 
     <!-- قسم إنشاء الدعوة و QR Code -->
-    <section class="bg-champagne/80 border border-sand rounded-3xl p-6 shadow-sm reveal">
+    <section id="page-share" class="invitation-page" data-page>
+      <div class="page-inner bg-champagne/80 border border-sand rounded-3xl p-6 shadow-sm reveal">
       <div class="text-center mb-5">
         <p class="text-xs text-goldDark mb-1">شارك الدعوة</p>
         <h2 class="font-amiri text-2xl font-bold text-mocha">أنشئ دعوتك وأرسلها</h2>
@@ -553,16 +620,20 @@
           </button>
         </div>
       </div>
+      </div>
     </section>
 
-    <footer class="text-center text-xs text-mocha/50 pb-6">
-      بارك الله لهما وبارك عليهما وجمع بينهما في خير
-      <button id="admin-access" type="button" class="block mx-auto mt-4 text-mocha/40 hover:text-goldDark" aria-label="إدارة الدعوة">إدارة الدعوة</button>
-    </footer>
   </main>
 
-  <div id="admin-modal" hidden>
-    <section class="admin-panel" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+  <nav class="page-nav" aria-label="صفحات الدعوة">
+    <button type="button" class="active" data-page-target="page-invitation">الدعوة</button>
+    <button type="button" data-page-target="page-details">الموعد والمكان</button>
+    <button type="button" data-page-target="page-share">المشاركة</button>
+    <button type="button" data-page-target="page-admin">الإدارة</button>
+  </nav>
+
+  <section id="page-admin" class="invitation-page" data-page>
+    <div class="page-inner admin-panel" role="dialog" aria-labelledby="admin-title">
       <div id="admin-login">
         <h2 id="admin-title">دخول المالك</h2>
         <p class="text-sm text-mocha/70">أدخل رمز المالك للوصول إلى إعدادات الدعوة.<br>الرمز الافتراضي: <strong>1234</strong></p>
@@ -609,8 +680,8 @@
           <button id="admin-close-settings" class="admin-button secondary" type="button">إغلاق</button>
         </div>
       </form>
-    </section>
-  </div>
+    </div>
+  </section>
 
   <div id="toast">تم النسخ بنجاح</div>
 
@@ -618,6 +689,20 @@
     // 1. فتح الدعوة
     function openInvitation() {
       const overlay = document.getElementById('envelope-overlay');
+
+      function showInvitationPage(pageId) {
+        document.querySelectorAll('[data-page]').forEach(page => {
+          page.classList.toggle('active', page.id === pageId);
+        });
+        document.querySelectorAll('[data-page-target]').forEach(button => {
+          button.classList.toggle('active', button.dataset.pageTarget === pageId);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-page-target]').forEach(button => {
+        button.addEventListener('click', () => showInvitationPage(button.dataset.pageTarget));
+      });
       if (overlay.classList.contains('open')) return;
       overlay.classList.add('open');
       overlay.classList.remove('swiping-up');
@@ -833,30 +918,19 @@
       showToast('تم تحميل رمز الـ QR');
     }
 
-    const adminModal = document.getElementById('admin-modal');
     const adminLogin = document.getElementById('admin-login');
     const adminSettingsForm = document.getElementById('admin-settings');
 
-    document.getElementById('admin-access').addEventListener('click', () => {
-      adminModal.hidden = false;
-      document.getElementById('admin-code').value = '';
-      document.getElementById('admin-error').textContent = '';
-      setTimeout(() => document.getElementById('admin-code').focus(), 50);
-    });
-
     function closeAdmin() {
-      adminModal.hidden = true;
       adminLogin.hidden = false;
       adminSettingsForm.hidden = true;
       document.getElementById('admin-code').value = '';
       document.getElementById('admin-error').textContent = '';
+      showInvitationPage('page-invitation');
     }
 
     document.getElementById('admin-close-login').addEventListener('click', closeAdmin);
     document.getElementById('admin-close-settings').addEventListener('click', closeAdmin);
-    adminModal.addEventListener('click', (event) => {
-      if (event.target === adminModal) closeAdmin();
-    });
 
     document.getElementById('admin-login-form').addEventListener('submit', (event) => {
       event.preventDefault();
