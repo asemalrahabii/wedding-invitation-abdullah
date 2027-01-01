@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>شارك الدعوة | دعوة زفاف</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="standalone-page">
+  <a class="admin-top-button" href="الاداره.html">الإدارة</a>
+  <main class="standalone-card">
+    <p style="color:#aaa393;font-size:12px">شارك الدعوة</p>
+    <h2>أنشئ دعوتك وأرسلها</h2>
+
+    <div class="share-fields">
+      <label>اسمك (المرسل)
+        <input id="from-name" type="text" placeholder="مثال: أحمد الرحبي">
+      </label>
+      <label>اسم الشخص المدعو (اختياري)
+        <input id="to-name" type="text" placeholder="مثال: أبو محمد">
+      </label>
+      <label>المكان / القاعة أو رابط خرائط Google
+        <input id="location" type="text" placeholder="مثال: قاعة الروضة للمناسبات">
+      </label>
+    </div>
+
+    <div id="standalone-qrcode"></div>
+    <p style="color:#99958a;font-size:11px">يتحدث رمز الـ QR تلقائياً عند تعديل البيانات</p>
+
+    <div class="share-actions">
+      <button class="standalone-button whatsapp" type="button" onclick="sendWhatsApp()">إرسال الدعوة عبر واتساب</button>
+      <button class="standalone-button secondary" type="button" onclick="copyLink()">نسخ رابط الدعوة</button>
+      <button class="standalone-button secondary" type="button" onclick="downloadQR()">تحميل رمز الـ QR</button>
+    </div>
+  </main>
+
+  <nav class="standalone-nav" aria-label="صفحات الدعوة">
+    <a href="الدعوه.html">الدعوة</a>
+    <a href="الرساله.html">الرسالة</a>
+    <a href="الوقت والموقع.html">الوقت والموقع</a>
+    <a class="active" href="شارك الدعوه.html">شارك الدعوة</a>
+  </nav>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const fromInput = document.getElementById('from-name');
+    const toInput = document.getElementById('to-name');
+    const locationInput = document.getElementById('location');
+    const qrContainer = document.getElementById('standalone-qrcode');
+
+    fromInput.value = params.get('from')?.trim() || '';
+    toInput.value = params.get('to')?.trim() || '';
+    locationInput.value = params.get('location')?.trim() || '';
+
+    function buildShareUrl() {
+      const base = location.origin + location.pathname.replace(/شارك الدعوه\.html$/, 'الدعوه.html');
+      const shareParams = new URLSearchParams();
+      if (fromInput.value.trim()) shareParams.set('from', fromInput.value.trim());
+      if (toInput.value.trim()) shareParams.set('to', toInput.value.trim());
+      if (locationInput.value.trim()) shareParams.set('location', locationInput.value.trim());
+      const query = shareParams.toString();
+      return query ? `${base}?${query}` : base;
+    }
+
+    function renderQR() {
+      qrContainer.innerHTML = '';
+      new QRCode(qrContainer, {
+        text: buildShareUrl(),
+        width: 170,
+        height: 170,
+        colorDark: '#4A3F35',
+        colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    [fromInput, toInput, locationInput].forEach(input =>
+      input.addEventListener('input', renderQR)
+    );
+    renderQR();
+
+    async function copyLink() {
+      const url = buildShareUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        alert('تم نسخ رابط الدعوة');
+      } catch {
+        const textarea = document.createElement('textarea');
+        textarea.value = url;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        textarea.remove();
+        alert('تم نسخ رابط الدعوة');
+      }
+    }
+
+    function sendWhatsApp() {
+      if (!fromInput.value.trim()) {
+        fromInput.focus();
+        alert('اكتب اسم المرسل لإرسال الدعوة');
+        return;
+      }
+      const locationName = locationInput.value.trim() || 'قاعة الروضة للمناسبات';
+      const url = buildShareUrl();
+      const toName = toInput.value.trim();
+      const greeting = toName
+        ? `أهلاً ${toName}،\nيرسل لك ${fromInput.value.trim()} دعوة حضور خاصة لحفل زفاف عبدالله عبدالحكيم الرحبي.`
+        : `يرسل لك ${fromInput.value.trim()} دعوة حضور خاصة لحفل زفاف عبدالله عبدالحكيم الرحبي.`;
+      const message = `${greeting}\nالمكان: ${locationName}\nافتح الدعوة من هنا:\n${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
+    }
+
+    function downloadQR() {
+      const canvas = qrContainer.querySelector('canvas');
+      const image = qrContainer.querySelector('img');
+      const src = canvas ? canvas.toDataURL('image/png') : (image ? image.src : '');
+      if (!src) return alert('تعذّر تجهيز رمز الـ QR');
+      const link = document.createElement('a');
+      link.href = src;
+      link.download = 'wedding-invitation-qr.png';
+      link.click();
+    }
+  </script>
+</body>
+</html>

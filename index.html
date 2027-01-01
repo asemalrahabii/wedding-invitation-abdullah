@@ -275,7 +275,7 @@
       bottom: 18px;
       width: min(330px, calc(100% - 28px));
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       transform: translateX(50%);
       border: 1px solid rgba(216,199,178,.9);
@@ -300,6 +300,27 @@
       background: #4A3F35;
       color: #FAF6F0;
       box-shadow: 0 5px 14px rgba(74,63,53,.16);
+    }
+    .admin-top-button {
+      position: fixed;
+      z-index: 45;
+      top: 18px;
+      right: 18px;
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(216,199,178,.9);
+      border-radius: 999px;
+      background: rgba(255,253,248,.94);
+      color: #4A3F35;
+      padding: 0 16px;
+      font-family: "Tajawal", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 8px 22px rgba(74,63,53,.12);
+      backdrop-filter: blur(10px);
     }
 
     /* Toast */
@@ -438,6 +459,7 @@
   </style>
 </head>
 <body class="locked paper-texture">
+  <a class="admin-top-button" href="الاداره.html">الإدارة</a>
 
   <!-- ================= شاشة الفتح (الأبواب والختم الشمعي) ================= -->
   <div id="envelope-overlay" aria-label="افتح الدعوة">
@@ -626,62 +648,10 @@
   </main>
 
   <nav class="page-nav" aria-label="صفحات الدعوة">
-    <button type="button" class="active" data-page-target="page-invitation">الدعوة</button>
-    <button type="button" data-page-target="page-details">الموعد والمكان</button>
-    <button type="button" data-page-target="page-share">المشاركة</button>
-    <button type="button" data-page-target="page-admin">الإدارة</button>
+    <button type="button" class="active" onclick="location.href='الدعوه.html'">الدعوة</button>
+    <button type="button" onclick="location.href='الوقت والموقع.html'">الموعد والمكان</button>
+    <button type="button" onclick="location.href='شارك الدعوه.html'">المشاركة</button>
   </nav>
-
-  <section id="page-admin" class="invitation-page" data-page>
-    <div class="page-inner admin-panel" role="dialog" aria-labelledby="admin-title">
-      <div id="admin-login">
-        <h2 id="admin-title">دخول المالك</h2>
-        <p class="text-sm text-mocha/70">أدخل رمز المالك للوصول إلى إعدادات الدعوة.<br>الرمز الافتراضي: <strong>1234</strong></p>
-        <form id="admin-login-form">
-          <label for="admin-code">رمز المالك
-            <input id="admin-code" type="password" autocomplete="current-password" placeholder="رمز المالك">
-          </label>
-          <p id="admin-error"></p>
-          <div class="admin-actions">
-            <button class="admin-button" type="submit">دخول</button>
-            <button id="admin-close-login" class="admin-button secondary" type="button">إغلاق</button>
-          </div>
-        </form>
-      </div>
-
-      <form id="admin-settings" hidden>
-        <h2>إعدادات الدعوة</h2>
-        <label for="admin-name">اسم صاحب الدعوة
-          <input id="admin-name" type="text" required>
-        </label>
-        <label for="admin-date">التاريخ الظاهر
-          <input id="admin-date" type="text" placeholder="الجمعة، 1 يناير 2027م">
-        </label>
-        <label for="admin-time">الوقت الظاهر
-          <input id="admin-time" type="text" placeholder="الساعة الرابعة مساءً">
-        </label>
-        <label for="admin-target">تاريخ ووقت العد التنازلي
-          <input id="admin-target" type="datetime-local" required>
-        </label>
-        <label for="admin-location">المكان / القاعة
-          <input id="admin-location" type="text" required>
-        </label>
-        <label for="admin-map">رابط أو عنوان الخريطة
-          <input id="admin-map" type="text">
-        </label>
-        <label for="admin-greeting">الرسالة الترحيبية
-          <textarea id="admin-greeting"></textarea>
-        </label>
-        <label for="admin-password">رمز المالك الجديد
-          <input id="admin-password" type="password" placeholder="اتركه فارغاً للاحتفاظ بالرمز الحالي">
-        </label>
-        <div class="admin-actions">
-          <button class="admin-button" type="submit">حفظ التعديلات</button>
-          <button id="admin-close-settings" class="admin-button secondary" type="button">إغلاق</button>
-        </div>
-      </form>
-    </div>
-  </section>
 
   <div id="toast">تم النسخ بنجاح</div>
 
@@ -917,69 +887,6 @@
       a.click();
       showToast('تم تحميل رمز الـ QR');
     }
-
-    const adminLogin = document.getElementById('admin-login');
-    const adminSettingsForm = document.getElementById('admin-settings');
-
-    function closeAdmin() {
-      adminLogin.hidden = false;
-      adminSettingsForm.hidden = true;
-      document.getElementById('admin-code').value = '';
-      document.getElementById('admin-error').textContent = '';
-      showInvitationPage('page-invitation');
-    }
-
-    document.getElementById('admin-close-login').addEventListener('click', closeAdmin);
-    document.getElementById('admin-close-settings').addEventListener('click', closeAdmin);
-
-    document.getElementById('admin-login-form').addEventListener('submit', (event) => {
-      event.preventDefault();
-      const password = document.getElementById('admin-code').value;
-      const savedPassword = localStorage.getItem(ADMIN_PASSWORD_KEY) || '1234';
-      if (password !== savedPassword) {
-        document.getElementById('admin-error').textContent = 'رمز المالك غير صحيح';
-        return;
-      }
-
-      adminLogin.hidden = true;
-      adminSettingsForm.hidden = false;
-      document.getElementById('admin-name').value = adminSettings.name;
-      document.getElementById('admin-date').value = adminSettings.dateText;
-      document.getElementById('admin-time').value = adminSettings.timeText;
-      document.getElementById('admin-target').value = adminSettings.target;
-      document.getElementById('admin-location').value = adminSettings.location;
-      document.getElementById('admin-map').value = adminSettings.map;
-      document.getElementById('admin-greeting').value = adminSettings.greeting;
-      document.getElementById('admin-password').value = '';
-    });
-
-    adminSettingsForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      adminSettings = {
-        name: document.getElementById('admin-name').value.trim() || DEFAULT_ADMIN_SETTINGS.name,
-        dateText: document.getElementById('admin-date').value.trim() || DEFAULT_ADMIN_SETTINGS.dateText,
-        timeText: document.getElementById('admin-time').value.trim() || DEFAULT_ADMIN_SETTINGS.timeText,
-        target: document.getElementById('admin-target').value || DEFAULT_ADMIN_SETTINGS.target,
-        location: document.getElementById('admin-location').value.trim() || DEFAULT_ADMIN_SETTINGS.location,
-        map: document.getElementById('admin-map').value.trim() ||
-          mapUrl(document.getElementById('admin-location').value.trim() || DEFAULT_ADMIN_SETTINGS.location),
-        greeting: document.getElementById('admin-greeting').value.trim() || DEFAULT_ADMIN_SETTINGS.greeting
-      };
-      localStorage.setItem(ADMIN_SETTINGS_KEY, JSON.stringify(adminSettings));
-
-      const newPassword = document.getElementById('admin-password').value.trim();
-      if (newPassword) localStorage.setItem(ADMIN_PASSWORD_KEY, newPassword);
-
-      applyAdminSettings();
-      document.getElementById('display-location').textContent =
-        paramLocation || adminSettings.location;
-      document.getElementById('map-link').href =
-        paramLocation ? (/^https?:\/\//i.test(paramLocation) ? paramLocation : mapUrl(paramLocation)) : adminSettings.map;
-
-      weddingDate = new Date(adminSettings.target).getTime();
-      showToast('تم حفظ إعدادات الدعوة');
-      closeAdmin();
-    });
 
     // 5. Scroll Reveal
     const observer = new IntersectionObserver((entries) => {

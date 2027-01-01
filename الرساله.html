@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الرسالة | دعوة زفاف</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="standalone-page">
+  <a class="admin-top-button" href="الاداره.html">الإدارة</a>
+  <main class="standalone-card">
+    <p style="color:#aaa393;font-size:12px">رسالة الدعوة</p>
+    <h2 id="message-title">يسعدنا دعوتكم</h2>
+    <div class="standalone-divider"></div>
+    <p id="message-text" style="color:#77715f;font-family:'Aref Ruqaa',serif;font-size:19px">
+      يسرّ آل الرحبي دعوتكم لحضور حفل زفاف ابنهم ومشاركتهم فرحتهم
+    </p>
+    <p id="message-name" style="margin-top:24px;color:#716b60;font-family:'Aref Ruqaa',serif;font-size:24px">
+      عبدالله عبدالحكيم الرحبي
+    </p>
+  </main>
+
+  <nav class="standalone-nav" aria-label="صفحات الدعوة">
+    <a href="الدعوه.html">الدعوة</a>
+    <a class="active" href="الرساله.html">الرسالة</a>
+    <a href="الوقت والموقع.html">الوقت والموقع</a>
+    <a href="شارك الدعوه.html">شارك الدعوة</a>
+  </nav>
+
+  <script>
+    const defaults = {
+      name: 'عبدالله عبدالحكيم الرحبي',
+      greeting: 'يسرّ آل الرحبي دعوتكم لحضور حفل زفاف ابنهم ومشاركتهم فرحتهم'
+    };
+    let settings = defaults;
+    try {
+      settings = { ...defaults, ...JSON.parse(localStorage.getItem('wedding-admin-settings-v1') || '{}') };
+    } catch {}
+    const params = new URLSearchParams(location.search);
+    const from = params.get('from')?.trim();
+    const to = params.get('to')?.trim();
+    document.getElementById('message-name').textContent = settings.name;
+
+    if (from && to) {
+      document.getElementById('message-title').textContent = `يا ${to}`;
+      document.getElementById('message-text').innerHTML =
+        `يسعد <strong>${escapeHtml(from)}</strong> دعوتك لحضور حفل زفاف <strong>${escapeHtml(settings.name)}</strong>، وتشرفنا بمشاركتك فرحتنا.`;
+    } else if (from) {
+      document.getElementById('message-title').textContent = 'دعوة خاصة لك';
+      document.getElementById('message-text').innerHTML =
+        `يرسل لك <strong>${escapeHtml(from)}</strong> دعوة حضور خاصة لحفل زفاف <strong>${escapeHtml(settings.name)}</strong>.`;
+    } else if (to) {
+      document.getElementById('message-title').textContent = `يا ${to}`;
+      document.getElementById('message-text').innerHTML =
+        `يسرّ آل الرحبي دعوتك لحضور حفل زفاف <strong>${escapeHtml(settings.name)}</strong>.`;
+    } else {
+      document.getElementById('message-text').textContent = settings.greeting;
+    }
+    function escapeHtml(value) {
+      const element = document.createElement('div');
+      element.textContent = value;
+      return element.innerHTML;
+    }
+  </script>
+</body>
+</html>

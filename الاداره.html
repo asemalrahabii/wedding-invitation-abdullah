@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الإدارة | دعوة زفاف</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="standalone-page">
+  <a class="admin-top-button" href="الاداره.html">الإدارة</a>
+
+  <main class="admin-login-card">
+    <form id="admin-login-form">
+      <h1>دخول المالك</h1>
+      <p style="color:#898679;font-size:14px;text-align:center">
+        أدخل رمز المالك للوصول إلى إعدادات الدعوة.<br>
+        الرمز الافتراضي: <strong>1234</strong>
+      </p>
+      <label>رمز المالك
+        <input id="admin-code" type="password" autocomplete="current-password" placeholder="رمز المالك">
+      </label>
+      <p id="admin-error" style="min-height:20px;color:#9A5B50;font-size:13px"></p>
+      <button class="standalone-button" type="submit" style="width:100%">دخول</button>
+    </form>
+
+    <form id="admin-settings" hidden>
+      <h2>إعدادات الدعوة</h2>
+      <label>اسم صاحب الدعوة
+        <input id="admin-name" type="text" required>
+      </label>
+      <label>التاريخ الظاهر
+        <input id="admin-date" type="text">
+      </label>
+      <label>الوقت الظاهر
+        <input id="admin-time" type="text">
+      </label>
+      <label>تاريخ ووقت العد التنازلي
+        <input id="admin-target" type="datetime-local" required>
+      </label>
+      <label>المكان / القاعة
+        <input id="admin-location" type="text" required>
+      </label>
+      <label>رابط أو عنوان الخريطة
+        <input id="admin-map" type="text">
+      </label>
+      <label>الرسالة الترحيبية
+        <textarea id="admin-greeting"></textarea>
+      </label>
+      <label>رمز المالك الجديد
+        <input id="admin-password" type="password" placeholder="اتركه فارغاً للاحتفاظ بالرمز الحالي">
+      </label>
+      <div class="share-actions">
+        <button class="standalone-button" type="submit">حفظ التعديلات</button>
+        <a class="standalone-button secondary" href="الدعوه.html">العودة للدعوة</a>
+      </div>
+    </form>
+  </main>
+
+  <nav class="standalone-nav" aria-label="صفحات الدعوة">
+    <a href="الدعوه.html">الدعوة</a>
+    <a href="الرساله.html">الرسالة</a>
+    <a href="الوقت والموقع.html">الوقت والموقع</a>
+    <a href="شارك الدعوه.html">شارك الدعوة</a>
+  </nav>
+
+  <script>
+    const SETTINGS_KEY = 'wedding-admin-settings-v1';
+    const PASSWORD_KEY = 'wedding-admin-password-v1';
+    const defaults = {
+      name: 'عبدالله عبدالحكيم الرحبي',
+      dateText: 'الجمعة، 1 يناير 2027م',
+      timeText: 'الساعة الرابعة مساءً',
+      target: '2027-01-01T16:00',
+      location: 'قاعة الروضة للمناسبات',
+      map: 'https://maps.google.com/?q=قاعة+الروضة+للمناسبات',
+      greeting: 'يسرّ آل الرحبي دعوتكم لحضور حفل زفاف ابنهم ومشاركتهم فرحتهم'
+    };
+    let settings = defaults;
+    try {
+      settings = { ...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
+    } catch {}
+
+    const loginForm = document.getElementById('admin-login-form');
+    const settingsForm = document.getElementById('admin-settings');
+
+    loginForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const password = document.getElementById('admin-code').value;
+      if (password !== (localStorage.getItem(PASSWORD_KEY) || '1234')) {
+        document.getElementById('admin-error').textContent = 'رمز المالك غير صحيح';
+        return;
+      }
+      loginForm.hidden = true;
+      settingsForm.hidden = false;
+      document.getElementById('admin-name').value = settings.name;
+      document.getElementById('admin-date').value = settings.dateText;
+      document.getElementById('admin-time').value = settings.timeText;
+      document.getElementById('admin-target').value = settings.target;
+      document.getElementById('admin-location').value = settings.location;
+      document.getElementById('admin-map').value = settings.map;
+      document.getElementById('admin-greeting').value = settings.greeting;
+      document.getElementById('admin-password').value = '';
+    });
+
+    settingsForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const location = document.getElementById('admin-location').value.trim() || defaults.location;
+      settings = {
+        name: document.getElementById('admin-name').value.trim() || defaults.name,
+        dateText: document.getElementById('admin-date').value.trim() || defaults.dateText,
+        timeText: document.getElementById('admin-time').value.trim() || defaults.timeText,
+        target: document.getElementById('admin-target').value || defaults.target,
+        location,
+        map: document.getElementById('admin-map').value.trim() ||
+          (/^https?:\/\//i.test(location) ? location : `https://maps.google.com/?q=${encodeURIComponent(location)}`),
+        greeting: document.getElementById('admin-greeting').value.trim() || defaults.greeting
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      const newPassword = document.getElementById('admin-password').value.trim();
+      if (newPassword) localStorage.setItem(PASSWORD_KEY, newPassword);
+      alert('تم حفظ إعدادات الدعوة');
+    });
+  </script>
+</body>
+</html>

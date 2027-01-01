@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الوقت والموقع | دعوة زفاف</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="standalone-page">
+  <a class="admin-top-button" href="الاداره.html">الإدارة</a>
+  <main class="standalone-card">
+    <p style="color:#aaa393;font-size:12px">الموعد المتبقي</p>
+    <h2>ننتظركم بفرح</h2>
+    <div class="standalone-countdown" id="countdown">
+      <div><strong id="days">--</strong><span>يوم</span></div>
+      <div><strong id="hours">--</strong><span>ساعة</span></div>
+      <div><strong id="minutes">--</strong><span>دقيقة</span></div>
+      <div><strong id="seconds">--</strong><span>ثانية</span></div>
+    </div>
+
+    <div class="standalone-details">
+      <article>
+        <small>التاريخ والوقت</small>
+        <strong id="date-text">الجمعة، 1 يناير 2027م</strong>
+        <div id="time-text" style="margin-top:4px;color:#77715f">الساعة الرابعة مساءً</div>
+      </article>
+      <article>
+        <small>المكان</small>
+        <strong id="location-text">قاعة الروضة للمناسبات</strong>
+      </article>
+    </div>
+    <a id="map-link" class="standalone-button" href="https://maps.google.com/?q=قاعة+الروضة+للمناسبات" target="_blank" rel="noopener noreferrer">
+      عرض الموقع على الخريطة
+    </a>
+  </main>
+
+  <nav class="standalone-nav" aria-label="صفحات الدعوة">
+    <a href="الدعوه.html">الدعوة</a>
+    <a href="الرساله.html">الرسالة</a>
+    <a class="active" href="الوقت والموقع.html">الوقت والموقع</a>
+    <a href="شارك الدعوه.html">شارك الدعوة</a>
+  </nav>
+
+  <script>
+    const defaults = {
+      dateText: 'الجمعة، 1 يناير 2027م',
+      timeText: 'الساعة الرابعة مساءً',
+      target: '2027-01-01T16:00',
+      location: 'قاعة الروضة للمناسبات',
+      map: 'https://maps.google.com/?q=قاعة+الروضة+للمناسبات'
+    };
+    let settings = defaults;
+    try {
+      settings = { ...defaults, ...JSON.parse(localStorage.getItem('wedding-admin-settings-v1') || '{}') };
+    } catch {}
+    const params = new URLSearchParams(location.search);
+    const paramLocation = params.get('location')?.trim();
+    const locationText = paramLocation || settings.location;
+    const mapUrl = /^https?:\/\//i.test(locationText)
+      ? locationText
+      : (paramLocation
+          ? `https://maps.google.com/?q=${encodeURIComponent(locationText)}`
+          : settings.map);
+
+    document.getElementById('date-text').textContent = settings.dateText;
+    document.getElementById('time-text').textContent = settings.timeText;
+    document.getElementById('location-text').textContent =
+      /^https?:\/\//i.test(locationText) ? 'الموقع محدد على الخريطة' : locationText;
+    document.getElementById('map-link').href =
+      /^https?:\/\//i.test(locationText) ? locationText : mapUrl;
+
+    const target = new Date(settings.target).getTime();
+    function updateCountdown() {
+      const diff = target - Date.now();
+      const values = diff <= 0
+        ? [0, 0, 0, 0]
+        : [
+            Math.floor(diff / 86400000),
+            Math.floor(diff % 86400000 / 3600000),
+            Math.floor(diff % 3600000 / 60000),
+            Math.floor(diff % 60000 / 1000)
+          ];
+      ['days', 'hours', 'minutes', 'seconds'].forEach((id, index) => {
+        document.getElementById(id).textContent = values[index];
+      });
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>

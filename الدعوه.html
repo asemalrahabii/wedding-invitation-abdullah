@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الدعوة | حفل زفاف عبدالله</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="standalone-page">
+  <a class="admin-top-button" href="الاداره.html">الإدارة</a>
+  <main class="standalone-card">
+    <p style="color:#a58d69">بسم الله الرحمن الرحيم</p>
+    <p style="max-width:360px;margin:8px auto;color:#777165;font-family:'Aref Ruqaa',serif;font-size:16px">
+      ﴿ وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا ﴾
+    </p>
+    <small style="color:#aaa393">سورة الروم - الآية 21</small>
+    <div class="standalone-divider"></div>
+    <p id="guest-greeting" style="border-radius:16px;background:#f3ede3;padding:14px;color:#77715f">
+      يسرّ آل الرحبي دعوتكم لحضور حفل زفاف ابنهم ومشاركتهم فرحتهم
+    </p>
+    <p style="color:#aaa393;font-size:12px">حفل زفاف</p>
+    <h1 id="groom-name">عبدالله عبدالحكيم الرحبي</h1>
+    <p style="color:#77715f;font-family:'Aref Ruqaa',serif">ننتظر أنواركم وتكتمل فرحتنا بحضوركم</p>
+  </main>
+
+  <nav class="standalone-nav" aria-label="صفحات الدعوة">
+    <a class="active" href="الدعوه.html">الدعوة</a>
+    <a href="الرساله.html">الرسالة</a>
+    <a href="الوقت والموقع.html">الوقت والموقع</a>
+    <a href="شارك الدعوه.html">شارك الدعوة</a>
+  </nav>
+
+  <script>
+    const defaults = {
+      name: 'عبدالله عبدالحكيم الرحبي',
+      greeting: 'يسرّ آل الرحبي دعوتكم لحضور حفل زفاف ابنهم ومشاركتهم فرحتهم'
+    };
+    let settings = defaults;
+    try {
+      settings = { ...defaults, ...JSON.parse(localStorage.getItem('wedding-admin-settings-v1') || '{}') };
+    } catch {}
+    document.getElementById('groom-name').textContent = settings.name;
+    document.getElementById('guest-greeting').textContent = settings.greeting;
+
+    const params = new URLSearchParams(location.search);
+    const from = params.get('from')?.trim();
+    const to = params.get('to')?.trim();
+    if (from && to) {
+      document.getElementById('guest-greeting').innerHTML =
+        `يا <strong>${escapeHtml(to)}</strong>، يسرّ <strong>${escapeHtml(from)}</strong> دعوتك لحضور حفل زفاف <strong>${escapeHtml(settings.name)}</strong>.`;
+    } else if (from) {
+      document.getElementById('guest-greeting').innerHTML =
+        `يرسل لك <strong>${escapeHtml(from)}</strong> دعوة حضور خاصة لحفل زفاف <strong>${escapeHtml(settings.name)}</strong>.`;
+    } else if (to) {
+      document.getElementById('guest-greeting').innerHTML =
+        `أهلاً بك يا <strong>${escapeHtml(to)}</strong>، يسرّ آل الرحبي دعوتك لحضور حفل زفاف <strong>${escapeHtml(settings.name)}</strong>.`;
+    }
+    function escapeHtml(value) {
+      const element = document.createElement('div');
+      element.textContent = value;
+      return element.innerHTML;
+    }
+  </script>
+</body>
+</html>
