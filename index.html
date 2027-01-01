@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#FAF6F0" />
+  <meta name="theme-color" content="#151510" />
   <title>دعوة زفاف | عبدالله عبدالحكيم الرحبي</title>
 
   <!-- الخطوط العربية الفاخرة -->
@@ -16,7 +16,6 @@
 
   <!-- مكتبة QRCode.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
   <script>
     const ADMIN_SETTINGS_KEY = 'wedding-admin-settings-v1';
     const ADMIN_PASSWORD_KEY = 'wedding-admin-password-v1';
@@ -41,13 +40,20 @@
     let adminSettings = loadAdminSettings();
 
     function applyAdminSettings() {
-      document.getElementById('cover-name').textContent = adminSettings.name;
-      document.getElementById('main-name').textContent = adminSettings.name;
-      document.getElementById('display-date').textContent = adminSettings.dateText;
-      document.getElementById('display-time').textContent = adminSettings.timeText;
-      document.getElementById('dynamic-greeting').textContent = adminSettings.greeting;
-      document.getElementById('display-location').textContent = adminSettings.location;
-      document.getElementById('map-link').href = adminSettings.map || mapUrl(adminSettings.location);
+      const values = {
+        'cover-name': adminSettings.name,
+        'main-name': adminSettings.name,
+        'display-date': adminSettings.dateText,
+        'display-time': adminSettings.timeText,
+        'dynamic-greeting': adminSettings.greeting,
+        'display-location': adminSettings.location
+      };
+      Object.entries(values).forEach(([id, value]) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value;
+      });
+      const mapLink = document.getElementById('map-link');
+      if (mapLink) mapLink.href = adminSettings.map || mapUrl(adminSettings.location);
     }
 
     function mapUrl(location) {
@@ -55,7 +61,11 @@
       return `https://maps.google.com/?q=${encodeURIComponent(location)}`;
     }
 
-    applyAdminSettings();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', applyAdminSettings);
+    } else {
+      applyAdminSettings();
+    }
 
     tailwind.config = {
       theme: {
@@ -455,6 +465,200 @@
     input:focus-visible {
       outline: 3px solid rgba(184,155,114,.38);
       outline-offset: 3px;
+    }
+
+    /* Luxury editorial direction - this index only */
+    :root {
+      --lux-black: #14140f;
+      --lux-panel: #1b1b15;
+      --lux-gold: #d1b478;
+      --lux-gold-soft: #a98b55;
+      --lux-cream: #f4eddf;
+      --lux-muted: #bbb19c;
+      --lux-line: rgba(209,180,120,.22);
+    }
+
+    html, body.paper-texture {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(209,180,120,.09), transparent 28rem),
+        linear-gradient(145deg, #11120d 0%, #1d1d15 58%, #10110c 100%) !important;
+      color: var(--lux-cream) !important;
+    }
+
+    #envelope-overlay {
+      background: #14140f;
+    }
+
+    .door {
+      background:
+        linear-gradient(145deg, rgba(20,20,15,.70), rgba(12,13,9,.94)),
+        url("assets/invitation-reference.jpg") center/cover;
+      box-shadow: inset 0 0 100px rgba(209,180,120,.08);
+    }
+
+    .door-right { border-left-color: var(--lux-line); }
+    .door-left { border-right-color: var(--lux-line); }
+    .floral-svg { opacity: .16; filter: sepia(.7) brightness(.8); }
+
+    .wax-seal {
+      background: radial-gradient(circle at 32% 25%, #eadab0 0%, #b99a5f 48%, #756039 100%);
+      border: 2px solid rgba(238,215,161,.58);
+      box-shadow:
+        0 20px 46px rgba(0,0,0,.44),
+        inset 0 2px 8px rgba(255,255,255,.5);
+    }
+
+    .wax-inner { border-color: rgba(20,20,15,.48); }
+    #seal-wrapper p,
+    #seal-wrapper h2,
+    #seal-wrapper .text-goldDark,
+    #seal-wrapper .text-mocha,
+    #seal-wrapper .pulse-hint {
+      color: #ead99f !important;
+      text-shadow: 0 2px 18px rgba(0,0,0,.35);
+    }
+
+    .invitation-pages {
+      background:
+        linear-gradient(rgba(17,18,13,.76), rgba(17,18,13,.76)),
+        url("assets/invitation-reference.jpg") center 36%/cover fixed;
+    }
+
+    .arch-card,
+    .invitation-page .page-inner {
+      border: 1px solid var(--lux-line) !important;
+      background:
+        linear-gradient(rgba(27,27,21,.94), rgba(18,19,13,.94)),
+        url("assets/invitation-reference.jpg") center/cover !important;
+      color: var(--lux-cream);
+      box-shadow: 0 28px 80px rgba(0,0,0,.38) !important;
+    }
+
+    .arch-card {
+      border-radius: 180px 180px 30px 30px;
+    }
+
+    .arch-card h1,
+    .arch-card h2,
+    .arch-card p,
+    .arch-card div,
+    .invitation-page .page-inner h2,
+    .invitation-page .page-inner p,
+    .invitation-page .page-inner div {
+      color: var(--lux-cream);
+    }
+
+    .arch-card .text-gold,
+    .arch-card .text-goldDark,
+    .invitation-page .text-goldDark,
+    #dynamic-greeting strong {
+      color: var(--lux-gold) !important;
+    }
+
+    .arch-card .border-sand,
+    .arch-card .border-sand\/80,
+    .invitation-page .border-sand,
+    .invitation-page .border-sand\/80,
+    .invitation-page .bg-white,
+    .invitation-page .bg-ivory,
+    .invitation-page .bg-champagne {
+      border-color: var(--lux-line) !important;
+      background-color: rgba(255,255,255,.055) !important;
+    }
+
+    #dynamic-greeting {
+      background: rgba(255,255,255,.055) !important;
+      border-color: var(--lux-line) !important;
+    }
+
+    .page-nav,
+    .admin-top-button {
+      border-color: var(--lux-line) !important;
+      background: rgba(23,23,16,.94) !important;
+      box-shadow: 0 14px 38px rgba(0,0,0,.38) !important;
+    }
+
+    .page-nav button {
+      color: var(--lux-muted) !important;
+    }
+
+    .page-nav button.active {
+      background: linear-gradient(135deg, #c0a268, #ddc58f) !important;
+      color: #171710 !important;
+    }
+
+    .admin-top-button {
+      color: #e8d69f !important;
+    }
+
+    .action-primary,
+    .map-button,
+    .admin-button {
+      background: linear-gradient(135deg, #c0a268, #ddc58f) !important;
+      color: #171710 !important;
+      box-shadow: 0 10px 24px rgba(209,180,120,.16) !important;
+    }
+
+    .action-primary.whatsapp {
+      background: linear-gradient(135deg, #8aa281, #b2c29f) !important;
+    }
+
+    .action-secondary,
+    .admin-button.secondary {
+      border: 1px solid var(--lux-line) !important;
+      background: rgba(255,255,255,.055) !important;
+      color: var(--lux-cream) !important;
+    }
+
+    .admin-panel {
+      border: 1px solid var(--lux-line) !important;
+      background: #1b1b15 !important;
+      color: var(--lux-cream);
+    }
+
+    .admin-panel h2,
+    .admin-panel label {
+      color: var(--lux-cream) !important;
+    }
+
+    .admin-panel input,
+    .admin-panel textarea {
+      border-color: var(--lux-line) !important;
+      background: rgba(255,255,255,.055) !important;
+      color: var(--lux-cream) !important;
+    }
+
+    #toast {
+      background: #d2bb82;
+      color: #171710;
+      box-shadow: 0 14px 36px rgba(0,0,0,.38);
+    }
+
+    #admin-modal {
+      background: rgba(5,6,4,.72);
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid rgba(209,180,120,.36);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 540px) {
+      .arch-card { border-radius: 130px 130px 24px 24px; }
+      .invitation-pages { padding-inline: 12px; }
+      .invitation-page .page-inner { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
     }
   </style>
 </head>

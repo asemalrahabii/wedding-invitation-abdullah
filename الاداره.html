@@ -15,10 +15,6 @@
   <main class="admin-login-card">
     <form id="admin-login-form">
       <h1>دخول المالك</h1>
-      <p style="color:#898679;font-size:14px;text-align:center">
-        أدخل رمز المالك للوصول إلى إعدادات الدعوة.<br>
-        الرمز الافتراضي: <strong>1234</strong>
-      </p>
       <label>رمز المالك
         <input id="admin-code" type="password" autocomplete="current-password" placeholder="رمز المالك">
       </label>
@@ -89,7 +85,14 @@
     loginForm.addEventListener('submit', event => {
       event.preventDefault();
       const password = document.getElementById('admin-code').value;
-      if (password !== (localStorage.getItem(PASSWORD_KEY) || '1234')) {
+      const savedPassword = localStorage.getItem(PASSWORD_KEY);
+      if (!savedPassword) {
+        if (!password.trim()) {
+          document.getElementById('admin-error').textContent = 'يرجى إدخال رمز جديد للمالك';
+          return;
+        }
+        localStorage.setItem(PASSWORD_KEY, password);
+      } else if (password !== savedPassword) {
         document.getElementById('admin-error').textContent = 'رمز المالك غير صحيح';
         return;
       }
